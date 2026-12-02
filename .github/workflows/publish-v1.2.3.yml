@@ -1,0 +1,66 @@
+name: Publish the verified v1.2.3 release
+on:
+  push:
+    branches: [ops/publish-v1.2.3]
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+      checks: read
+    env:
+      TARGET: ac883533b519cd42ccf0cebaa7e958d5f8069883
+      TAG: v1.2.3
+      ASSET: portfolio-ai-source-v1.2.3.zip
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ac883533b519cd42ccf0cebaa7e958d5f8069883
+          persist-credentials: false
+      - name: Verify the release commit and source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          for branch in main "release-$TAG"; do
+            test "$(gh api "repos/$GITHUB_REPOSITORY/branches/$branch" --jq .commit.sha)" = "$TARGET"
+          done
+          # Wait for the push checks on the merged release commit.
+          ready=false
+          for attempt in {1..60}; do
+            gh api "repos/$GITHUB_REPOSITORY/commits/$TARGET/check-runs?per_page=100" > "$RUNNER_TEMP/checks.json"
+            if jq -e '[.check_runs[] | select(.app.slug == "github-actions" and (.name == "test" or .name == "dependency-audit"))] | any(.conclusion == "failure")' "$RUNNER_TEMP/checks.json" >/dev/null; then exit 1; fi
+            if jq -e '[.check_runs[] | select(.app.slug == "github-actions" and (.name == "test" or .name == "dependency-audit"))] | ([.[].name] | unique | length == 2) and all(.conclusion == "success")' "$RUNNER_TEMP/checks.json" >/dev/null; then ready=true; break; fi
+            sleep 25
+          done
+          test "$ready" = true
+          git archive --format=zip --output="$RUNNER_TEMP/$ASSET" "$TARGET"
+          python3 scripts/audit-release-zip.py "$RUNNER_TEMP/$ASSET" --commit "$TARGET"
+          python3 scripts/test-audit-release-zip.py "$RUNNER_TEMP/$ASSET" "$TARGET"
+      - name: Publish and verify the source ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          digest=$(sha256sum "$RUNNER_TEMP/$ASSET" | cut -d' ' -f1)
+          base="repos/$GITHUB_REPOSITORY"
+          cat > "$RUNNER_TEMP/release.md" <<'NOTES'
+          This patch bounds page-context validation in Hosted and native chat, preserves canonical trailing slashes in indexed pages and their citations, and sends native page or selection context only for explicitly published paths.
+
+          The README, Registry installer and Advanced setup instructions now point to the verified v1.2.3 release. The native installation guide includes Vercel's Chrome system requirements and keeps generated knowledge snapshots out of Git.
+
+          Hosted Basic was verified on an isolated Vercel Hobby project with a single public source origin. Setup showed 6 indexed sources and 61 passages, and a keyword question returned an excerpt with a working citation. Model generation and question logging were off. Keyword mode depends on how closely the query matches published content.
+          NOTES
+          echo "" >> "$RUNNER_TEMP/release.md"
+          echo "Source ZIP SHA-256: \`$digest\`" >> "$RUNNER_TEMP/release.md"
+          id=$(gh api --method POST "$base/releases" -f tag_name="$TAG" -f target_commitish="$TARGET" -f name="$TAG — Hosted and native launch fixes" -F draft=true -F body=@"$RUNNER_TEMP/release.md" --jq .id)
+          gh release upload "$TAG" "$RUNNER_TEMP/$ASSET"
+          gh api "$base/releases/$id/assets" | jq -e --arg digest "sha256:$digest" --arg name "$ASSET" 'any(.[]; .name == $name and .digest == $digest and .state == "uploaded")'
+          gh api --method PATCH "$base/releases/$id" -F draft=false -f make_latest=true --jq .html_url
+          test "$(gh api "$base/commits/$TAG" --jq .sha)" = "$TARGET"
+          test "$(gh api "$base/releases/tags/$TAG" --jq .draft)" = false
+          echo "Verified source ZIP SHA-256: $digest"
