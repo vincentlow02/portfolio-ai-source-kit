@@ -18,6 +18,8 @@ If your portfolio lives at `https://example.com/portfolio`, use `https://example
 2. Select **Test your assistant**. Ask about a specific detail on an indexed page using a phrase from that page, such as the name of a project or method.
 3. Expand **Sources** and open the citation. Check that the linked page contains the detail returned by the assistant.
 
+[View the setup screen from the fictional Orbit Garden example](https://raw.githubusercontent.com/vincentlow02/portfolio-ai-source-kit/8964f6b4be2a18164acbcdc28e2c429eb2ff1ade/hosted-setup.png).
+
 Keyword search works best when the question shares words with the published source. If a page is missing, check that it opens without a login, is linked or listed in your sitemap, and allows indexing. Publish changes to your site first, then redeploy the assistant and check `/setup` again. [Hosted troubleshooting](integration.md#hosted-setup)
 
 ## 3. Add the widget to your portfolio

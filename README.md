@@ -8,15 +8,12 @@ Give visitors a way to ask about your work and open the pages behind the answers
 
 ## See it in action
 
-Here is a real Keyword reply from the kit's fictional Orbit Garden test portfolio.
+![Portfolio AI chat showing the Orbit Garden seating question, its answer about twelve visitors, and the expanded source](https://raw.githubusercontent.com/vincentlow02/portfolio-ai-source-kit/8964f6b4be2a18164acbcdc28e2c429eb2ff1ade/keyword-chat.png)
 
-> **How did the Orbit Garden team test seating?**
->
-> The Orbit Garden team tested seating with twelve visitors.
->
-> **Source** · Orbit Garden (`/work/orbit#notes`)
+In this capture from the fictional Orbit Garden test portfolio, Keyword mode finds an excerpt and links to the project notes.
 
-[View the example source in the test fixture](tests/fixtures/mock-hosted-sources.cjs) · [Try the fictional Atlas example locally](docs/integration.md#example-and-tests)
+[Watch the interaction](https://raw.githubusercontent.com/vincentlow02/portfolio-ai-source-kit/8964f6b4be2a18164acbcdc28e2c429eb2ff1ade/keyword-interaction.gif) · [View the example source](tests/fixtures/mock-hosted-sources.cjs) · [Try the fictional Atlas example locally](docs/integration.md#example-and-tests)
+
 
 ## Get started
 
