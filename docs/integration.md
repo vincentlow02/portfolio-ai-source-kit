@@ -2,7 +2,7 @@
 
 ## Hosted setup
 
-Start with [Basic Setup](../README.md#basic-setup) and use your existing published portfolio. The Kit builds a private snapshot in the separate assistant project from public pages on your site's origin.
+Start with [Hosted quickstart](hosted-quickstart.md) and use your existing published portfolio. The Kit builds a private snapshot in the separate assistant project from public pages on your site's origin.
 
 - If discovery skips a page, open its direct URL in a private browser window. Check that it opens without a login or redirect, shows the relevant text in `<main>`, and is linked on your site or listed in your sitemap. Check `robots.txt`, indexing directives, and your source settings. Use the local discovery report to see why the reader skipped an individual path.
 - If the widget does not open, check that `PORTFOLIO_SITE_ORIGIN` matches the browser address, including any `www` prefix. Verify that the site permits scripts and frames from the assistant origin and that visitors can access the assistant deployment.
@@ -60,7 +60,7 @@ npm ci
 npm run discover:portfolio -- --origin https://portfolio.example.com
 ```
 
-The report lists candidate URLs, titles, languages, extracted text section counts, and reasons for skipped paths. When you want to curate an exact list for Hosted, review and edit the printed paths before saving them to `PORTFOLIO_SOURCE_PATHS`. [Basic Setup](../README.md#basic-setup)
+The report lists candidate URLs, titles, languages, extracted text section counts, and reasons for skipped paths. When you want to curate an exact list for Hosted, review and edit the printed paths before saving them to `PORTFOLIO_SOURCE_PATHS`. [Hosted quickstart](hosted-quickstart.md)
 
 After a successful Hosted build, check `/setup` for indexed paths and passage totals. Ask about a detail on an indexed page. Expand **Sources** and open the cited page to check the answer. On desktop, you can select text on the same page and use **Ask AI Kit** to ask about it.
 
@@ -176,10 +176,10 @@ If you enable generation later, configure a model quota backend and review the p
 
 ### Deploy Button for a public release
 
-For maintainers publishing a release, replace `ENCODED_PUBLIC_RELEASE_REPOSITORY_URL` with the URL-encoded public Git URL for the released source and add this badge above the Hosted quick start. The button opens Vercel's clone-and-deploy flow and asks for the one required environment variable. [Deploy Button source](https://vercel.com/docs/deploy-button/source) · [Deploy Button environment variables](https://vercel.com/docs/deploy-button/environment-variables)
+For maintainers publishing a release, replace `ENCODED_PUBLIC_RELEASE_REPOSITORY_URL` with the URL-encoded public Git URL for the released source and update the Deploy with Vercel links in the [README](../README.md#basic-setup) and [Hosted quickstart](hosted-quickstart.md). The button opens Vercel's clone-and-deploy flow and asks for the one required environment variable. [Deploy Button source](https://vercel.com/docs/deploy-button/source) · [Deploy Button environment variables](https://vercel.com/docs/deploy-button/environment-variables)
 
 ```markdown
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=ENCODED_PUBLIC_RELEASE_REPOSITORY_URL&project-name=portfolio-ai-assistant&repository-name=portfolio-ai-assistant&env=PORTFOLIO_SITE_ORIGIN&envDescription=Enter%20your%20public%20HTTPS%20portfolio%20homepage%20address.)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=ENCODED_PUBLIC_RELEASE_REPOSITORY_URL&project-name=portfolio-ai-assistant&repository-name=portfolio-ai-assistant&env=PORTFOLIO_SITE_ORIGIN&envDescription=Enter%20your%20final%20public%20HTTPS%20portfolio%20origin%2C%20with%20no%20page%20path.)
 ```
 
 ## Vite local preview
